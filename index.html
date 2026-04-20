@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI 人格测试 - 测测你的真实人格</title>
+    <meta name="description" content="一款有趣的AI人格测试，快来测测你的真实人格，分享到朋友圈看看朋友怎么说！">
+    <meta property="og:title" content="AI 人格测试 - 测测你的真实人格">
+    <meta property="og:description" content="一款有趣的AI人格测试，快来测测你的真实人格">
+    <meta property="og:image" content="https://picsum.photos/200/200">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 400px;
+            width: 100%;
+            min-height: 500px;
+            padding: 30px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 欢迎页 */
+        #welcome-page {
+            text-align: center;
+            display: block;
+        }
+
+        #welcome-page h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 40px;
+            line-height: 1.5;
+        }
+
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* 测试页 */
+        #quiz-page {
+            display: none;
+        }
+
+        .progress {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .question-number {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            color: #333;
+            font-size: 22px;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 18px 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #555;
+            font-size: 16px;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f7ff;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #f8f7ff;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .next-btn {
+            margin-top: 30px;
+            width: 100%;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .next-btn.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* 结果页 */
+        #result-page {
+            display: none;
+            text-align: center;
+        }
+
+        #result-page h2 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 26px;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .result-desc {
+            color: #555;
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .result-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .tag {
+            background: #f0edff;
+            color: #667eea;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .share-text {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .copy-btn {
+            background: #28a745;
+            margin-bottom: 15px;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+        }
+
+        .restart-btn {
+            background: #6c757d;
+        }
+
+        .ai-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 15px;
+                min-height: auto;
+            }
+
+            #welcome-page h1 {
+                font-size: 24px;
+            }
+
+            .question-text {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 欢迎页 -->
+        <div id="welcome-page">
+            <div class="avatar">🧠</div>
+            <h1>AI 人格测试</h1>
+            <p class="subtitle">测一测你的隐藏人格，<br>分享到朋友圈看看朋友们怎么说～</p>
+            <button class="btn" onclick="startQuiz()">开始测试</button>
+        </div>
+
+        <!-- 测试页 -->
+        <div id="quiz-page">
+            <div class="progress">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="question-number" id="question-number"></div>
+            <div class="question-text" id="question-text"></div>
+            <div class="options" id="options"></div>
+            <button class="btn next-btn" id="next-btn" onclick="nextQuestion()">下一题</button>
+        </div>
+
+        <!-- 结果页 -->
+        <div id="result-page">
+            <div class="ai-badge">🔍 AI 分析结果</div>
+            <div class="result-title" id="result-title"></div>
+            <div class="result-desc" id="result-desc"></div>
+            <div class="result-tags" id="result-tags"></div>
+            <h3>📋 分享文案（点击复制）</h3>
+            <div class="share-text" id="share-text"></div>
+            <button class="btn copy-btn" onclick="copyShareText()">复制分享文案</button>
+            <br>
+            <button class="btn restart-btn" onclick="restartQuiz()">重新测试</button>
+        </div>
+    </div>
+
+    <script>
+        // 测试题目
+        const questions = [
+            {
+                text: "周末朋友约你出去玩，你更倾向于？",
+                options: [
+                    { text: "开心答应，早就想出去浪了", score: 1 },
+                    { text: "纠结半天，最后还是决定宅家", score: 0 },
+                    { text: "看心情，看人，看天气再说", score: 0.5 }
+                ]
+            },
+            {
+                text: "做决定时，你通常？",
+                options: [
+                    { text: "跟着感觉走，直觉优先", score: 1 },
+                    { text: "反复权衡，分析利弊", score: 0 },
+                    { text: "一半一半，看事情大小", score: 0.5 }
+                ]
+            },
+            {
+                text: "看到别人难过，你会？",
+                options: [
+                    { text: "立刻感受到对方情绪，忍不住共情", score: 1 },
+                    { text: "理性分析问题，给出解决方案", score: 0 },
+                    { text: "看关系，远的安慰一下近的会共情", score: 0.5 }
+                ]
+            },
+            {
+                text: "在聚会中，你通常？",
+                options: [
+                    { text: "是全场最活跃的那个，认识新朋友超开心", score: 1 },
+                    { text: "躲在角落玩手机，偶尔笑笑", score: 0 },
+                    { text: "熟悉的人在一起话才多", score: 0.5 }
+                ]
+            },
+            {
+                text: "对于未来，你更倾向于？",
+                options: [
+                    { text: "充满期待，想尝试各种可能", score: 1 },
+                    { text: "稳扎稳打，按计划走比较安心", score: 0 },
+                    { text: "走一步看一步，没想那么多", score: 0.5 }
+                ]
+            },
+            {
+                text: "看到新奇的事物，你会？",
+                options: [
+                    { text: "立刻想尝试，好奇心拉满", score: 1 },
+                    { text: "看看就好，感觉跟我没关系", score: 0 },
+                    { text: "有意思就试试，没意思就算了", score: 0.5 }
+                ]
+            },
+            {
+                text: "当你需要充电恢复精力，你会选择？",
+                options: [
+                    { text: "和朋友一起玩，越玩越开心", score: 1 },
+                    { text: "一个人待着，安静独处", score: 0 },
+                    { text: "看状态，有时候需要热闹有时候需要安静", score: 0.5 }
+                ]
+            }
+        ];
+
+        // 人格结果定义
+        const results = [
+            {
+                minScore: 0,
+                maxScore: 2,
+                title: "🔮 理性孤独者",
+                desc: "你是一个内心非常强大的人，习惯独立思考，不喜欢随波逐流。朋友可能不多，但都是知己。你看起来高冷，但熟悉之后才发现你其实很有趣。你很清楚自己想要什么，不喜欢浪费时间在无意义的社交上。",
+                tags: ["INTJ/INTP", "理性派", "社恐", "思想深刻"],
+                share: "我测了我的人格，是「理性孤独者」🤔 \n内心强大，习惯独处，朋友不多都是知己。\n快来测测你的人格：" + window.location.href
+            },
+            {
+                minScore: 2.1,
+                maxScore: 4,
+                title: "🌟 温和观察者",
+                desc: "你性格温和，善于观察，总能发现别人忽略的细节。你不喜欢争抢，更愿意站在旁观者角度看世界。对人友善，但内心保持一定距离。既有独处的需求，也能适应社交，是很好的倾听者。",
+                tags: ["INFJ/ISFJ", "温和派", "观察者", "善解人意"],
+                share: "我的人格测试结果是「温和观察者」🌟 \n性格温和善于观察，总能发现细节，是朋友们的最佳倾听者～\n测测你的人格：" + window.location.href
+            },
+            {
+                minScore: 4.1,
+                maxScore: 6,
+                title: "🎭 外向矛盾体",
+                desc: "你有时候喜欢热闹，有时候又想独处，典型的矛盾体。在朋友眼中你是开心果，但偶尔也会想一个人静一静。好奇心强，喜欢尝试新鲜事物，人缘很好，总能和大家玩到一起。",
+                tags: ["ENFP/ENFJ", "矛盾体", "外向内向混合", "好奇心强"],
+                share: "我的人格是「外向矛盾体」🎭 \n有时候想狂欢有时候想独处，好奇心爆棚，喜欢新鲜事物。\n你的人格是什么？快来测：" + window.location.href
+            },
+            {
+                minScore: 6.1,
+                maxScore: 7,
+                title:🔥 阳光开心果,
+                desc: "你天生乐观开朗，走到哪里都是焦点。能量满满，总能带动身边的情绪。朋友超多，大家都喜欢和你在一起。你真诚直接，不喜欢拐弯抹角，对生活充满热情，是人群中的小太阳。",
+                tags: ["ENTP/ESFP", "小太阳", "社牛", "乐观开朗"],
+                share: "我的人格测试结果是「阳光开心果」🔥 \n天生乐观，走到哪里都是焦点，就是人群中的小太阳！\n快来试试你的结果：" + window.location.href
+            }
+        ];
+
+        let currentQuestion = 0;
+        let totalScore = 0;
+        let selectedOption = null;
+
+        // 开始测试
+        function startQuiz() {
+            document.getElementById('welcome-page').style.display = 'none';
+            document.getElementById('quiz-page').style.display = 'block';
+            showQuestion();
+        }
+
+        // 显示题目
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question-number').textContent = `第 ${currentQuestion + 1} 题 / 共 ${questions.length} 题`;
+            document.getElementById('question-text').textContent = q.text;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = option.text;
+                div.onclick = () => selectOption(index, option.score);
+                optionsDiv.appendChild(div);
+            });
+
+            // 更新进度条
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+
+            // 重置下一题按钮状态
+            selectedOption = null;
+            document.getElementById('next-btn').classList.remove('active');
+        }
+
+        // 选择选项
+        function selectOption(index, score) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            options[index].classList.add('selected');
+            selectedOption = score;
+            document.getElementById('next-btn').classList.add('active');
+        }
+
+        // 下一题
+        function nextQuestion() {
+            if (selectedOption === null) return;
+            
+            totalScore += selectedOption;
+            currentQuestion++;
+
+            if (currentQuestion >= questions.length) {
+                showResult();
+            } else {
+                showQuestion();
+            }
+        }
+
+        // 显示结果
+        function showResult() {
+            document.getElementById('quiz-page').style.display = 'none';
+            document.getElementById('result-page').style.display = 'block';
+
+            // 找到对应的结果
+            const result = results.find(r => totalScore >= r.minScore && totalScore <= r.maxScore);
+            
+            document.getElementById('result-title').textContent = result.title;
+            document.getElementById('result-desc').textContent = result.desc;
+            document.getElementById('share-text').textContent = result.share;
+
+            // 添加标签
+            const tagsDiv = document.getElementById('result-tags');
+            tagsDiv.innerHTML = '';
+            result.tags.forEach(tag => {
+                const span = document.createElement('span');
+                span.className = 'tag';
+                span.textContent = '#' + tag;
+                tagsDiv.appendChild(span);
+            });
+        }
+
+        // 复制分享文案
+        function copyShareText() {
+            const text = document.getElementById('share-text').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('复制成功！快去朋友圈分享吧～');
+            }).catch(() => {
+                alert('请手动复制：\n' + text);
+            });
+        }
+
+        // 重新测试
+        function restartQuiz() {
+            currentQuestion = 0;
+            totalScore = 0;
+            selectedOption = null;
+            document.getElementById('result-page').style.display = 'none';
+            document.getElementById('welcome-page').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
